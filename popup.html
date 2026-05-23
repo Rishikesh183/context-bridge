@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Context Bridge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- State 1: Settings -->
+  <div id="state-setup" class="state hidden">
+    <div class="header">
+      <span class="logo">⇌</span>
+      <h1>Context Bridge</h1>
+    </div>
+
+    <div class="form-group">
+      <label>Provider</label>
+      <div class="segment" id="provider-tabs">
+        <button class="seg-btn active" data-provider="gemini">Gemini</button>
+        <button class="seg-btn" data-provider="groq">Groq</button>
+        <button class="seg-btn" data-provider="openrouter">OpenRouter</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="api-key-input" id="key-label">API Key</label>
+      <input
+        type="password"
+        id="api-key-input"
+        placeholder="Paste key here..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <p class="key-hint" id="key-hint"></p>
+    </div>
+
+    <div class="form-group">
+      <label for="model-select">Model</label>
+      <select id="model-select"></select>
+    </div>
+
+    <div class="form-group">
+      <label>Extraction depth</label>
+      <div class="slider-track-wrap">
+        <div class="slider-labels">
+          <span class="slider-label" data-tip="~80 tokens. Only the essential goal, last state, and hard blockers.">Min</span>
+          <span class="slider-label center" data-tip="~150 tokens. Key decisions with reasons, current state, open tasks.">Default</span>
+          <span class="slider-label right" data-tip="~400 tokens. Full history, all decisions, every constraint mentioned.">Max</span>
+        </div>
+        <div class="slider-track">
+          <div class="slider-fill" id="slider-fill"></div>
+          <input type="range" id="mode-slider" min="0" max="2" step="1" value="1" />
+        </div>
+        <p class="slider-tip" id="slider-tip">~150 tokens. Key decisions with reasons, current state, open tasks.</p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="focus-input">Focus filter <span class="label-optional">(optional)</span></label>
+      <input
+        type="text"
+        id="focus-input"
+        placeholder="e.g. authentication, React setup, database schema…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <p class="key-hint">Only summarize exchanges relevant to this topic. Leave blank to extract everything.</p>
+    </div>
+
+    <button id="save-key-btn" class="btn btn-primary">Save & Continue</button>
+    <p id="setup-error" class="error hidden"></p>
+  </div>
+
+  <!-- State 2: Ready -->
+  <div id="state-ready" class="state hidden">
+    <div class="header">
+      <span class="logo">⇌</span>
+      <h1>Context Bridge</h1>
+      <button id="settings-btn-ready" class="icon-btn" title="Settings">⚙</button>
+    </div>
+    <div class="meta-row">
+      <div class="site-badge" id="site-badge">Detecting...</div>
+      <div class="model-badge" id="model-badge"></div>
+    </div>
+    <div class="ready-meta">
+      <span class="ready-meta-item" id="ready-mode-badge"></span>
+      <span class="ready-meta-item focus-badge hidden" id="ready-focus-badge"></span>
+    </div>
+    <button id="extract-btn" class="btn btn-primary" style="margin-top:14px">Extract from this page</button>
+    <button id="debug-btn" class="btn btn-ghost" style="margin-top:6px">Debug selectors</button>
+    <pre id="debug-output" class="debug-output hidden"></pre>
+    <p id="ready-error" class="error hidden"></p>
+  </div>
+
+  <!-- State 3: Done -->
+  <div id="state-done" class="state hidden">
+    <div class="header">
+      <span class="logo">⇌</span>
+      <h1>Context Bridge</h1>
+      <button id="settings-btn-done" class="icon-btn" title="Settings">⚙</button>
+    </div>
+    <div class="token-row">
+      <span class="label">Estimated tokens</span>
+      <span id="token-count" class="token-count">—</span>
+    </div>
+    <textarea id="context-output" rows="8" spellcheck="false"></textarea>
+
+    <button id="capsule -btn" class="btn btn-inject">⇌ Copy context capsule </button>
+    <p class="capsule -hint">Paste into Claude, ChatGPT, Gemini, or any browser — extension auto-decodes on paste.</p>
+
+    <div class="action-row" style="margin-top:8px">
+      <button id="copy-btn" class="btn btn-secondary">Copy as plain text</button>
+      <button id="reextract-btn" class="btn btn-secondary">Re-extract</button>
+    </div>
+    <p id="copy-success" class="success hidden"></p>
+    <p id="done-error" class="error hidden"></p>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading" class="loading hidden">
+    <div class="spinner"></div>
+    <p id="loading-text">Extracting context...</p>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
